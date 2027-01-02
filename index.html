@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Value 価値リスト</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarpanch:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#a6a6a6;--line:#4a4a4a;--cell:#0e0e0e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarpanch,"Noto Sans JP",sans-serif;overflow-x:clip}
+main,header,footer{max-width:1240px;margin:auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit;border-radius:0}
+button{background:none;border:1px solid var(--line);min-height:44px;cursor:pointer}
+button:hover{border-color:#fff}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}h2{font-size:20px;margin:0}p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;padding-block:28px 20px}
+header p{color:var(--dim);font-size:14px}
+/* 四すみのかぎかっこ */
+.box{position:relative;border:1px solid var(--line);background:
+linear-gradient(#fff,#fff) 0 0/16px 3px,linear-gradient(#fff,#fff) 0 0/3px 16px,linear-gradient(#fff,#fff) 100% 0/16px 3px,linear-gradient(#fff,#fff) 100% 0/3px 16px,
+linear-gradient(#fff,#fff) 0 100%/16px 3px,linear-gradient(#fff,#fff) 0 100%/3px 16px,linear-gradient(#fff,#fff) 100% 100%/16px 3px,linear-gradient(#fff,#fff) 100% 100%/3px 16px,var(--cell);background-repeat:no-repeat}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+#calc{grid-column:2;grid-row:1;position:sticky;top:12px;padding:16px;max-height:calc(100vh - 24px);overflow:auto}
+#list{grid-column:1;grid-row:1}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{font-size:15px;padding:0 4px}[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0 10px}
+input,select{background:var(--cell);border:1px solid var(--line);height:44px;padding:0 12px}
+#count{font-size:14px;color:var(--dim);margin-bottom:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.it{display:grid;grid-template-rows:1fr auto;padding:3px}
+.it .open{border:0;text-align:center;padding:14px 8px 8px;display:grid;align-content:space-between;gap:8px;min-height:116px}
+.it .open:hover{background:#1c1c1c}
+.n{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.v{font-size:23px;line-height:1.1;font-weight:700}
+.d{display:flex;gap:2px;justify-content:center}.d i{width:9px;height:5px;background:#3a3a3a}.d i.on{background:#fff}
+.it .add{border:0;border-top:1px solid var(--line);font-size:14px}.it .add:hover{background:#fff;color:#000}
+#more{width:100%;margin-top:10px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.who button{padding:8px;line-height:1.25;font-size:14px}.who b{display:block;font-size:24px}
+#res{padding:10px 0;border-block:1px solid var(--line);font-size:15px}
+#res .bar{display:flex;height:10px;gap:3px;margin-top:8px}#res .bar i{background:#fff}#res .bar i+i{background:#777}
+.side{margin-top:12px}.side h3{font-size:15px;margin:0 0 2px}.side p{color:var(--dim);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid #262626;font-size:15px;line-height:1.3}
+.row small{display:block;font-size:13px;color:var(--dim)}.row input{width:100%;padding:0 8px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:14px}
+dialog{color:var(--ink);padding:20px;width:min(520px,calc(100vw - 32px))}dialog::backdrop{background:#000c}
+dialog .n{font-size:26px;margin:0 0 6px}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px}dt{color:var(--dim)}dd{margin:0;text-align:right}
+dialog svg{display:block;width:100%;height:150px}dialog .note{font-size:13px;color:var(--dim)}
+#mini{display:none}#msg{max-width:1240px;margin:auto;padding:40px 16px;font-size:18px}.log{font-size:14px;margin:8px 0 14px;padding:0;list-style:none}
+footer{padding-block:32px;color:var(--dim);font:14px/1.7 "Noto Sans JP",sans-serif}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr)}#calc,#list{grid-column:1;grid-row:auto}#calc{position:static;max-height:none;scroll-margin-top:8px}
+#mini{display:flex;position:sticky;bottom:0;background:#fff;color:#000;border:0;width:100%;align-items:center;justify-content:space-between;padding:0 16px;min-height:52px}#mini:hover{background:#ddd}footer{padding-bottom:28px}}
+@media(max-width:480px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:13px}}
+</style></head><body>
+<header><h1>Trade Value</h1><p>◈1 = Lucky Potion 1個分<br><span id="upd"></span></p></header>
+<p id="msg" role="status">読み込んでいます</p>
+<main hidden>
+<section id="list" aria-label="価値リスト">
+<div class="tabs" id="tabs"></div>
+<div class="find"><input id="q" type="search" placeholder="名前でさがす" aria-label="名前でさがす" autocomplete="off"><select id="sort" aria-label="並べ替え"><option value="v">価値が高い順</option><option value="w">価値が低い順</option><option value="d">人気順</option><option value="n">名前順</option><option value="c">最近動いた順</option></select></div>
+<p id="count" aria-live="polite"></p><div id="grid"></div><button id="more">もっと見る</button>
+</section>
+<aside id="calc" class="box"><h2>トレード計算機</h2>
+<div class="who" id="who"></div><div id="res" aria-live="polite"></div><div id="sides"></div>
+<div class="act"><button id="swap">左右を入れかえる</button><button id="clear">全部消す</button></div></aside>
+</main>
+<button id="mini" hidden></button>
+<footer>価値は目安です。この値段で交換しないといけない、という決まりではありません。<br>ファンが作ったDiscord botのためのページで、Sol's RNG の公式のものではありません。</footer>
+<dialog id="dlg" class="box" aria-labelledby="dn"></dialog>
+<script>
+{
+const KINDS={aura:"オーラ",potion:"ポーション",rune:"ルーン",other:"その他",material:"素材"},SIDES=["あなた","相手"],STEP=60,DAYS=30,KEY="trade-value-1";
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let items=[],by=new Map();
+const num=(x,f)=>x.toLocaleString("en-US",{maximumFractionDigits:f}),fmt=v=>{for(const [u,t] of [[1e12,"T"],[1e9,"B"],[1e6,"M"],[1e4,"K"]])if(v>=u)return num(u==1e4?v/1e3:v/u,2)+t;return num(v,1)};
+const color=x=>x.k=="aura"?`color:color-mix(in srgb,#${x.c} 72%,#fff)`:"",ticks=d=>`<span class="d" role="img" aria-label="人気 ${d}／10">${Array.from({length:10},(_,i)=>`<i${i<d?' class="on"':""}></i>`).join("")}</span>`;
+let st={kind:"aura",q:"",sort:"v",side:0,t:[{},{}]},shown=STEP,undo=null;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&KINDS[s.kind]&&Array.isArray(s.t)&&s.t.length==2)st={...st,...s,side:s.side?1:0,t:s.t.map(t=>Object.fromEntries(Object.entries(t||{}).filter(([k,n])=>by.has(k)&&Number.isInteger(n)&&n>0)))};}catch{}st.t=st.t.map(t=>Object.fromEntries(Object.entries(t).filter(([k])=>by.has(k))))};
+const way=x=>{const l=x.log[0];return l&&l[0]==0&&l[1]!=l[3]?`<span aria-label="今日${l[3]>l[1]?"上がった":"下がった"}"> ${l[3]>l[1]?"↑":"↓"}</span>`:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const total=i=>Object.entries(st.t[i]).reduce((a,[k,n])=>a+by.get(k).v*n,0);
+function list(){
+  const q=st.q.normalize("NFKC").toLowerCase().trim(),S={v:(a,b)=>b.v-a.v,w:(a,b)=>a.v-b.v,d:(a,b)=>b.d-a.d||b.v-a.v,n:(a,b)=>a.s<b.s?-1:1,c:(a,b)=>a.log[0][0]-b.log[0][0]||b.v-a.v}[st.sort]||(()=>0);
+  const r=items.filter(x=>q?x.s.includes(q):x.k==st.kind).filter(x=>st.sort!="c"||x.log.length).sort(S);  // さがすときは全部の種類から
+  $("tabs").innerHTML=Object.entries(KINDS).map(([k,t])=>`<button data-k="${k}" aria-pressed="${!q&&k==st.kind}">${t}</button>`).join("");
+  $("count").textContent=q?(r.length?`「${st.q.trim()}」が付くもの ${r.length}件（全部の種類から）`:`「${st.q.trim()}」は見つかりません。英語の名前でさがしてください`):st.sort=="c"&&!r.length?`${KINDS[st.kind]}の価値は、最近${DAYS}日はまだ動いていません`:`${KINDS[st.kind]} ${r.length}種`;
+  $("grid").innerHTML=r.slice(0,shown).map(x=>`<div class="it box"><button class="open" data-o="${esc(x.id)}"><span class="n" style="${color(x)}">${esc(x.n)}</span><span><span class="v">◈${fmt(x.v)}${way(x)}</span>${ticks(x.d)}</span></button><button class="add" data-a="${esc(x.id)}" aria-label="${esc(x.n)}を${SIDES[st.side]}に足す">${SIDES[st.side]}に足す</button></div>`).join("");
+  $("more").hidden=r.length<=shown;$("more").textContent=`もっと見る（あと${r.length-shown}）`;
+}
+function sums(){
+  const [a,b]=[total(0),total(1)],df=Math.abs(a-b),big=Math.max(a,b),p=big?Math.round(df/big*100):0;
+  $("who").innerHTML=SIDES.map((s,i)=>`<button data-s="${i}" aria-pressed="${i==st.side}">${s}<b>◈${fmt(total(i))}</b></button>`).join("");
+  $("res").innerHTML=!big?"リストの「足す」を押すと、ここで合計をくらべます":(p<=5?"だいたい同じ価値です":a>b?`あなたが ◈${fmt(df)} 多く出しています`:`相手が ◈${fmt(df)} 多く出しています`)+`（差 ${p}%）<div class="bar"><i style="width:${a/(a+b)*100}%"></i><i style="width:${b/(a+b)*100}%"></i></div>`;
+  $("mini").innerHTML=`<span>あなた ◈${fmt(a)}</span><span>計算機を見る</span><span>相手 ◈${fmt(b)}</span>`;
+}
+function calc(){
+  sums();
+  $("sides").innerHTML=SIDES.map((s,i)=>`<div class="side"><h3>${s}が出すもの</h3>${Object.entries(st.t[i]).map(([k,n],j)=>{const x=by.get(k);return `<div class="row"><span><span style="${color(x)}">${esc(x.n)}</span><small>1個 ◈${fmt(x.v)}</small></span><input id="n${i}-${j}" type="number" inputmode="numeric" min="1" max="999999" value="${n}" data-i="${i}" data-n="${esc(k)}" aria-label="${esc(x.n)}の数"><button data-i="${i}" data-x="${esc(k)}" aria-label="${esc(x.n)}を消す">✕</button></div>`}).join("")||"<p>まだ何もありません</p>"}</div>`).join("");
+  $("clear").textContent=undo?"元に戻す":"全部消す";save();
+}
+function detail(x){
+  // log は新しい順の [何日前, 前の価値, 前の人気, 今の価値, 今の人気]。変わった日だけなので、階段の線にする
+  const L=x.log,n=L.length?Math.max(L.at(-1)[0]+1,7):0,p=[[n,L.length?L.at(-1)[1]:x.v],...L.slice().reverse().map(l=>[l[0],l[3]])],vs=p.map(q=>q[1]),lo=Math.min(...vs),hi=Math.max(...vs);
+  const X=a=>8+(n-a)/n*296,Y=v=>hi==lo?70:120-(v-lo)/(hi-lo)*95;
+  let path="";p.forEach(([a,v],i)=>path+=i?`H${X(a).toFixed(1)}V${Y(v).toFixed(1)}`:`M8 ${Y(v).toFixed(1)}`);
+  const graph=L.length?`<svg viewBox="0 0 320 150" role="img" aria-label="${n}日間の価値の動き"><path d="M8 130H312" stroke="#4a4a4a"/><path d="${path}H312" fill="none" stroke="#fff" stroke-width="2"/><circle cx="312" cy="${Y(x.v).toFixed(1)}" r="4" fill="#fff"/><g fill="#a6a6a6" font-size="12"><text x="8" y="146">${n}日前</text><text x="312" y="146" text-anchor="end">今日</text></g></svg><ul class="log">${L.slice(0,5).map(l=>`<li>${l[0]?l[0]+"日前":"今日"}　${l[1]!=l[3]?`◈${fmt(l[1])} → ◈${fmt(l[3])}`:""}${l[2]!=l[4]?`　人気 ${l[2]} → ${l[4]}`:""}</li>`).join("")}</ul>`:`<p class="note" style="margin-bottom:14px">最近${DAYS}日は、まだ動いていません。</p>`;
+  $("dlg").innerHTML=`<p class="n" id="dn" style="${color(x)}">${esc(x.n)}</p><dl><dt>種類</dt><dd>${KINDS[x.k]}</dd><dt>価値</dt><dd>◈${num(x.v,1)}</dd><dt>人気</dt><dd>${x.d}／10</dd></dl>
+${graph}<div class="act"><button data-a="${esc(x.id)}">${SIDES[st.side]}に足す</button><button data-close>閉じる</button></div>`;
+  $("dlg").showModal();
+}
+const add=k=>{const t=st.t[st.side];t[k]=Math.min(999999,(t[k]||0)+1);undo=null;calc()};
+document.addEventListener("click",e=>{
+  if(e.target==$("dlg"))return $("dlg").close();
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.k){st.kind=d.k;st.q=$("q").value="";shown=STEP;list();save()}
+  else if(d.o)detail(by.get(d.o));
+  else if(d.a){add(d.a);if($("dlg").open)$("dlg").close()}
+  else if(d.s){st.side=+d.s;list();calc()}
+  else if(d.x){delete st.t[+d.i][d.x];undo=null;calc()}
+  else if("close" in d)$("dlg").close();
+  else if(b.id=="more"){shown+=STEP;list()}
+  else if(b.id=="swap"){st.t.reverse();undo=null;calc()}
+  else if(b.id=="clear"){if(undo){st.t=undo;undo=null}else if(total(0)+total(1)){undo=st.t;st.t=[{},{}]}calc()}
+  else if(b.id=="mini")$("calc").scrollIntoView();
+});
+$("q").addEventListener("input",e=>{st.q=e.target.value;shown=STEP;list();save()});
+$("sort").addEventListener("change",e=>{st.sort=e.target.value;shown=STEP;list();save()});
+$("sides").addEventListener("input",e=>{const d=e.target.dataset,n=Math.floor(+e.target.value);if(d.n&&n>0){st.t[+d.i][d.n]=Math.min(n,999999);undo=null;sums();save()}});
+$("sides").addEventListener("change",calc);
+const start=D=>{
+  items=D.items.map(([n,k,v,d,c])=>({n,k,v,d,c:c||"ffffff",id:k+":"+n,s:n.normalize("NFKC").toLowerCase(),log:[]}));by=new Map(items.map(x=>[x.id,x]));
+  for(const [a,i,...l] of D.log)items[i].log.push([a,...l]);
+  load();$("upd").textContent=new Date(D.time*1000).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo",month:"long",day:"numeric"})+" の価値";
+  $("q").value=st.q;$("sort").value=st.sort;list();calc();$("msg").hidden=true;$("mini").hidden=document.querySelector("main").hidden=false;
+};
+// 価値のデータには鍵がかかっている。鍵はリンクの # のうしろにあり、サーバーには送られない
+const raw=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)),join=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+const hkey=(k,use)=>crypto.subtle.importKey("raw",k,{name:"HMAC",hash:"SHA-256"},false,[use]),text=s=>new TextEncoder().encode(s);
+async function unlock(box,key){
+  const [nonce,body,tag]=box.trim().split(".").map(raw),main=await hkey(key,"sign"),sub=async n=>new Uint8Array(await crypto.subtle.sign("HMAC",main,text(n)));
+  if(!await crypto.subtle.verify("HMAC",await hkey(await sub("check"),"verify"),tag,join(nonce,body)))return null;
+  const enc=await hkey(await sub("lock"),"sign"),n=Math.ceil(body.length/32),pads=await Promise.all(Array.from({length:n},(_,i)=>crypto.subtle.sign("HMAC",enc,join(nonce,new Uint8Array([i>>>24,i>>>16,i>>>8,i])))));
+  pads.forEach((p,i)=>{p=new Uint8Array(p);for(let j=0;j<32&&i*32+j<body.length;j++)body[i*32+j]^=p[j]});
+  return JSON.parse(new TextDecoder().decode(body));
+}
+async function open(){
+  const say=t=>{$("msg").textContent=t;$("msg").hidden=false;$("mini").hidden=document.querySelector("main").hidden=true};
+  let k=location.hash.slice(1);try{k=k||localStorage.getItem(KEY+"-key")||""}catch{}
+  if(!/^[\w-]{43}$/.test(k))return say("このページを見るには、Discordに投稿されたリンクから開いてください。");
+  try{
+    const a=await fetch("values.txt?"+Math.floor(Date.now()/6e4),{cache:"no-store"});if(!a.ok)throw 0;
+    const D=await unlock(await a.text(),raw(k+"="));if(!D)return say("リンクが古いか、途中で切れています。Discordの新しいリンクから開いてください。");
+    try{localStorage.setItem(KEY+"-key",k)}catch{}start(D);
+  }catch{say("読み込めませんでした。少し待ってから、もう一度開いてください。")}
+}
+addEventListener("hashchange",open);open();
+}
+</script></body></html>
